@@ -13,11 +13,7 @@ function addTask() {
     taskInput.focus();
     return;
   }
-  const task = {
-    id: nextId++,
-    title,
-    completed: false
-  };
+  const task = { id: nextId++, title, completed: false };
   tasks.unshift(task);
   taskInput.value = '';
   statusMessage.textContent = 'Task added.';
