@@ -6,6 +6,9 @@ const taskInput = document.querySelector('#taskInput');
 const emptyState = document.querySelector('#emptyState');
 const statusMessage = document.querySelector('#statusMessage');
 const STORAGE_KEY = 'flow_tasks';
+const totalCount = document.querySelector('#totalCount');
+const remainingCount = document.querySelector('#remainingCount');
+const completedCount = document.querySelector('#completedCount');
 
 function addTask() {
   const title = taskInput.value.trim();
@@ -105,6 +108,10 @@ function render() {
     item.append(remove);
     taskList.append(item);
   });
+  const completed = tasks.filter(task => task.completed).length;
+  totalCount.textContent = tasks.length;
+  remainingCount.textContent = tasks.length - completed;
+  completedCount.textContent = completed;
 }
 
 document.querySelector('#addBtn').addEventListener('click', addTask);
