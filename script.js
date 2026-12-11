@@ -5,6 +5,7 @@ const taskList = document.querySelector('#taskList');
 const taskInput = document.querySelector('#taskInput');
 const emptyState = document.querySelector('#emptyState');
 const statusMessage = document.querySelector('#statusMessage');
+const STORAGE_KEY = 'flow_tasks';
 
 function addTask() {
   const title = taskInput.value.trim();
@@ -26,6 +27,26 @@ function addTask() {
   taskInput.focus();
 }
 
+function saveTasks() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (error) {
+    statusMessage.textContent = 'Could not save tasks in this browser.';
+    console.warn('Task storage failed:', error);
+  }
+}
+
+function loadTasks() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    tasks = Array.isArray(saved) ? saved.filter(task => task && typeof task.title === 'string') : [];
+    nextId = tasks.reduce((max, task) => Math.max(max, Number(task.id) || 0), 0) + 1;
+  } catch (error) {
+    tasks = [];
+    console.warn('Saved tasks could not be read:', error);
+  }
+}
+
 function toggleTask(id) {
   const task = tasks.find(item => item.id === id);
   if (!task) return;
@@ -36,6 +57,21 @@ function toggleTask(id) {
 
 function deleteTask(id) {
   tasks = tasks.filter(item => item.id !== id);
+  saveTasks();
+  render();
+}
+
+function editTask(id) {
+  const task = tasks.find(item => item.id === id);
+  if (!task) return;
+  const updated = window.prompt('Edit task', task.title);
+  if (updated === null) return;
+  const title = updated.trim();
+  if (!title) {
+    statusMessage.textContent = 'A task cannot be empty.';
+    return;
+  }
+  task.title = title;
   saveTasks();
   render();
 }
@@ -57,6 +93,8 @@ function render() {
     const title = document.createElement('span');
     title.className = 'task-title';
     title.textContent = task.title;
+    title.title = 'Double-click to edit';
+    title.addEventListener('dblclick', () => editTask(task.id));
     item.append(check, title);
     const remove = document.createElement('button');
     remove.className = 'remove';
@@ -73,4 +111,5 @@ document.querySelector('#addBtn').addEventListener('click', addTask);
 taskInput.addEventListener('keydown', event => {
   if (event.key === 'Enter') addTask();
 });
+loadTasks();
 render();
