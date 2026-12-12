@@ -1,6 +1,7 @@
 // Flow To-Do — small steps, kept in one place.
 let tasks = [];
 let nextId = 1;
+let currentFilter = 'all';
 const taskList = document.querySelector('#taskList');
 const taskInput = document.querySelector('#taskInput');
 const emptyState = document.querySelector('#emptyState');
@@ -79,10 +80,22 @@ function editTask(id) {
   render();
 }
 
+function setFilter(filter) {
+  currentFilter = filter;
+  document.querySelectorAll('[data-filter]').forEach(button => {
+    button.classList.toggle('active', button.dataset.filter === filter);
+  });
+  render();
+}
+
 function render() {
   taskList.replaceChildren();
   let visibleTasks = [...tasks];
+  if (currentFilter === 'active') visibleTasks = visibleTasks.filter(task => !task.completed);
+  if (currentFilter === 'completed') visibleTasks = visibleTasks.filter(task => task.completed);
   emptyState.hidden = tasks.length > 0;
+  if (tasks.length && visibleTasks.length === 0) emptyState.textContent = 'No tasks match this view.';
+  else emptyState.textContent = 'No tasks yet. Add one above to get started.';
   visibleTasks.forEach(task => {
     const item = document.createElement('li');
     item.className = 'task';
@@ -118,5 +131,6 @@ document.querySelector('#addBtn').addEventListener('click', addTask);
 taskInput.addEventListener('keydown', event => {
   if (event.key === 'Enter') addTask();
 });
+document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setFilter(button.dataset.filter)));
 loadTasks();
 render();
