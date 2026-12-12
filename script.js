@@ -2,6 +2,7 @@
 let tasks = [];
 let nextId = 1;
 let currentFilter = 'all';
+let searchQuery = '';
 const taskList = document.querySelector('#taskList');
 const taskInput = document.querySelector('#taskInput');
 const emptyState = document.querySelector('#emptyState');
@@ -88,11 +89,17 @@ function setFilter(filter) {
   render();
 }
 
+function setSearch(value) {
+  searchQuery = value.trim().toLowerCase();
+  render();
+}
+
 function render() {
   taskList.replaceChildren();
   let visibleTasks = [...tasks];
   if (currentFilter === 'active') visibleTasks = visibleTasks.filter(task => !task.completed);
   if (currentFilter === 'completed') visibleTasks = visibleTasks.filter(task => task.completed);
+  if (searchQuery) visibleTasks = visibleTasks.filter(task => task.title.toLowerCase().includes(searchQuery));
   emptyState.hidden = tasks.length > 0;
   if (tasks.length && visibleTasks.length === 0) emptyState.textContent = 'No tasks match this view.';
   else emptyState.textContent = 'No tasks yet. Add one above to get started.';
@@ -132,5 +139,6 @@ taskInput.addEventListener('keydown', event => {
   if (event.key === 'Enter') addTask();
 });
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setFilter(button.dataset.filter)));
+document.querySelector('#searchInput').addEventListener('input', event => setSearch(event.target.value));
 loadTasks();
 render();
