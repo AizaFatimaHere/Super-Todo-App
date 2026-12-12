@@ -11,6 +11,7 @@ const STORAGE_KEY = 'flow_tasks';
 const totalCount = document.querySelector('#totalCount');
 const remainingCount = document.querySelector('#remainingCount');
 const completedCount = document.querySelector('#completedCount');
+const prioritySelect = document.querySelector('#prioritySelect');
 
 function addTask() {
   const title = taskInput.value.trim();
@@ -24,6 +25,7 @@ function addTask() {
     title,
     completed: false
   };
+  task.priority = prioritySelect.value;
   tasks.unshift(task);
   taskInput.value = '';
   statusMessage.textContent = 'Task added.';
@@ -119,6 +121,10 @@ function render() {
     title.title = 'Double-click to edit';
     title.addEventListener('dblclick', () => editTask(task.id));
     item.append(check, title);
+    const priority = document.createElement('span');
+    priority.className = `tag priority-${task.priority || 'medium'}`;
+    priority.textContent = task.priority || 'medium';
+    item.append(priority);
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.type = 'button';
