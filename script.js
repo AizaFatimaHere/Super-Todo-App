@@ -157,11 +157,23 @@ function render() {
   completedCount.textContent = completed;
 }
 
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = next;
+  localStorage.setItem('flow_theme', next);
+  document.querySelector('#themeToggle').textContent = next === 'dark' ? '☀' : '☾';
+}
+
 document.querySelector('#addBtn').addEventListener('click', addTask);
 taskInput.addEventListener('keydown', event => {
   if (event.key === 'Enter') addTask();
 });
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => setFilter(button.dataset.filter)));
 document.querySelector('#searchInput').addEventListener('input', event => setSearch(event.target.value));
+document.querySelector('#themeToggle').addEventListener('click', toggleTheme);
+const savedTheme = localStorage.getItem('flow_theme') || 'light';
+document.documentElement.dataset.theme = savedTheme;
+document.querySelector('#themeToggle').textContent = savedTheme === 'dark' ? '☀' : '☾';
 loadTasks();
 render();
