@@ -12,6 +12,7 @@ const totalCount = document.querySelector('#totalCount');
 const remainingCount = document.querySelector('#remainingCount');
 const completedCount = document.querySelector('#completedCount');
 const prioritySelect = document.querySelector('#prioritySelect');
+const dueDateInput = document.querySelector('#dueDateInput');
 
 function addTask() {
   const title = taskInput.value.trim();
@@ -26,6 +27,7 @@ function addTask() {
     completed: false
   };
   task.priority = prioritySelect.value;
+  task.dueDate = dueDateInput.value;
   tasks.unshift(task);
   taskInput.value = '';
   statusMessage.textContent = 'Task added.';
@@ -125,6 +127,13 @@ function render() {
     priority.className = `tag priority-${task.priority || 'medium'}`;
     priority.textContent = task.priority || 'medium';
     item.append(priority);
+    if (task.dueDate) {
+      const due = document.createElement('time');
+      due.dateTime = task.dueDate;
+      due.textContent = `Due ${task.dueDate}`;
+      if (!task.completed && task.dueDate < new Date().toISOString().slice(0, 10)) due.classList.add('overdue');
+      item.append(due);
+    }
     const remove = document.createElement('button');
     remove.className = 'remove';
     remove.type = 'button';
