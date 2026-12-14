@@ -298,3 +298,8 @@ select:focus-visible {
 button:hover {
     filter: brightness(.97);
 }
+
+/* Visible focus is intentionally stronger than the resting border. */
+:focus-visible {
+    scroll-margin: 1rem;
+}
