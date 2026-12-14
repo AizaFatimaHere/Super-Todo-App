@@ -175,5 +175,12 @@ document.querySelector('#themeToggle').addEventListener('click', toggleTheme);
 const savedTheme = localStorage.getItem('flow_theme') || 'light';
 document.documentElement.dataset.theme = savedTheme;
 document.querySelector('#themeToggle').textContent = savedTheme === 'dark' ? '☀' : '☾';
+document.addEventListener('keydown', event => {
+  if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+    event.preventDefault();
+    const search = document.querySelector('#searchInput');
+    if (search) search.focus();
+  }
+});
 loadTasks();
 render();

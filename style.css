@@ -293,3 +293,8 @@ select:focus-visible {
         flex: 1;
     }
 }
+
+/* Keep controls usable when navigating without a pointer. */
+button:hover {
+    filter: brightness(.97);
+}
