@@ -100,6 +100,15 @@ function setSearch(value) {
   render();
 }
 
+function clearCompleted() {
+  const completed = tasks.filter(task => task.completed).length;
+  if (!completed) return;
+  tasks = tasks.filter(task => !task.completed);
+  saveTasks();
+  statusMessage.textContent = `${completed} completed task${completed === 1 ? '' : 's'} cleared.`;
+  render();
+}
+
 function render() {
   taskList.replaceChildren();
   let visibleTasks = [...tasks];
@@ -175,6 +184,7 @@ document.querySelector('#themeToggle').addEventListener('click', toggleTheme);
 const savedTheme = localStorage.getItem('flow_theme') || 'light';
 document.documentElement.dataset.theme = savedTheme;
 document.querySelector('#themeToggle').textContent = savedTheme === 'dark' ? '☀' : '☾';
+document.querySelector('#clearCompletedBtn').addEventListener('click', clearCompleted);
 document.addEventListener('keydown', event => {
   if (event.key === '/' && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
     event.preventDefault();
