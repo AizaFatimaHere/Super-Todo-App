@@ -164,6 +164,9 @@ function render() {
   totalCount.textContent = tasks.length;
   remainingCount.textContent = tasks.length - completed;
   completedCount.textContent = completed;
+  const percent = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+  document.querySelector('#progressFill').style.width = `${percent}%`;
+  document.querySelector('#progressLabel').textContent = `${percent}% complete`;
 }
 
 function toggleTheme() {
