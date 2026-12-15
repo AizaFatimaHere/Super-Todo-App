@@ -303,3 +303,12 @@ button:hover {
 :focus-visible {
     scroll-margin: 1rem;
 }
+
+.task {
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.task:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px #20203012;
+}
