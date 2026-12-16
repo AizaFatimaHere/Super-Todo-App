@@ -592,15 +592,18 @@ function closeInputOverlay() {
 function setFilter(filter) {
     currentFilter = filter;
     filterBtns.forEach(btn => {
-        const isActive = btn.dataset.filter === filter;
+        const f = btn.dataset.filter;
+        const isActive = f === filter;
         btn.classList.toggle('filter-btn--active', isActive);
     });
     render();
-    forceSave();
+    forceSave(); 
 }
 
-// ⭐ START THE APP
-init();
+function searchTasks() {
+    searchQuery = searchInput.value;
+    render();
+}
 
 // ---------- Render ----------
 function render() {
