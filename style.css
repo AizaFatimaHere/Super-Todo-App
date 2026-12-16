@@ -312,3 +312,10 @@ button:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 24px #20203012;
 }
+
+.quote {
+    padding: .75rem 1rem;
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+}

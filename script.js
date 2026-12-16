@@ -190,6 +190,13 @@ function updateStreak() {
   document.querySelector('#streak').textContent = `🔥 ${count} day streak`;
 }
 
+const quotes = ['Small steps add up.', 'Progress, not perfection.', 'One task at a time.', 'Make today count.'];
+
+function rotateQuote() {
+  const quote = document.querySelector('#quote');
+  if (quote) quote.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+}
+
 document.querySelector('#addBtn').addEventListener('click', addTask);
 taskInput.addEventListener('keydown', event => {
   if (event.key === 'Enter') addTask();
@@ -210,4 +217,6 @@ document.addEventListener('keydown', event => {
 });
 loadTasks();
 updateStreak();
+rotateQuote();
+setInterval(rotateQuote, 30000);
 render();
