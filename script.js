@@ -177,6 +177,19 @@ function toggleTheme() {
   document.querySelector('#themeToggle').textContent = next === 'dark' ? '☀' : '☾';
 }
 
+function updateStreak() {
+  const today = new Date().toDateString();
+  const previous = localStorage.getItem('flow_last_done');
+  let count = Number(localStorage.getItem('flow_streak') || 0);
+  if (previous !== today && tasks.some(task => task.completed)) {
+    const yesterday = new Date(Date.now() - 86400000).toDateString();
+    count = previous === yesterday ? count + 1 : 1;
+    localStorage.setItem('flow_streak', String(count));
+    localStorage.setItem('flow_last_done', today);
+  }
+  document.querySelector('#streak').textContent = `🔥 ${count} day streak`;
+}
+
 document.querySelector('#addBtn').addEventListener('click', addTask);
 taskInput.addEventListener('keydown', event => {
   if (event.key === 'Enter') addTask();
@@ -196,4 +209,5 @@ document.addEventListener('keydown', event => {
   }
 });
 loadTasks();
+updateStreak();
 render();
