@@ -325,7 +325,8 @@ const STORAGE_KEY = 'flow_todo_data';
 
 function save() {
     try {
-        if (!Array.isArray(tasks))             tasks = [];
+        if (!Array.isArray(tasks)) {
+            tasks = [];
         }
 
         const data = {
@@ -342,6 +343,7 @@ function save() {
             version: '2.0',
             savedAt: new Date().toISOString()
         };
+
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         console.log(`💾 Saved ${data.tasks.length} tasks (${data.tasks.filter(t => t.completed).length} completed)`);
         showSaveStatus(true);
@@ -349,7 +351,7 @@ function save() {
     } catch (error) {
         console.error('❌ Save failed:', error);
         showSaveStatus(false);
-        return fals
+        return false;
     }
 }
 
@@ -380,7 +382,7 @@ function restore() {
             createdAt: task.createdAt || Date.now()
         }));
 
-        if (data.filter && ['all' 'active', 'completed'].includes(data.filter)) {
+        if (data.filter && ['all', 'active', 'completed'].includes(data.filter)) {
             currentFilter = data.filter;
         }
 
@@ -459,7 +461,7 @@ function deleteTask(id, animate = true) {
                 return;
             }
         }
-    
+    }
 
     tasks.splice(index, 1);
     render();
@@ -590,23 +592,11 @@ function closeInputOverlay() {
 function setFilter(filter) {
     currentFilter = filter;
     filterBtns.forEach(btn => {
-        const f = btn.dataset.filter;
-    // Check for completion celebration
-    const total = tasks.length;
-    const completed = tasks.filter(t => t.completed).length;
-    if (total > 0 && completed === total) {
-        setTimeout(() => celebrateCompletion(), 600);
-    }
-
-    // Welcome badge
-    setTimeout(() => {
-        if (tasks.length > 0) {
-            const completedCount = tasks.filter(t => t.completed).length;
-            showBadge('🌊', `${tasks.length} notes loaded (${completedCount} done)`);
-        }
-    }, 800);
-
-    console.log(`✅ Initialization complete. ${tasks.length} tasks loaded.`);
+        const isActive = btn.dataset.filter === filter;
+        btn.classList.toggle('filter-btn--active', isActive);
+    });
+    render();
+    forceSave();
 }
 
 // ⭐ START THE APP
@@ -614,96 +604,34 @@ init();
 
 // ---------- Render ----------
 function render() {
-    // Clear the board
-    while (taskList.firstChild) {
-        taskList.removeChild(taskList.firstChild);
-    }
+    taskList.innerHTML = '';
+    let visibleTasks = tasks.slice();
 
-    // Apply filter
-    let filtered = tasks.slice();
     if (currentFilter === 'active') {
-        filtered = filtered.filter(t => !t.completed);
+        visibleTasks = visibleTasks.filter(task => !task.completed);
     } else if (currentFilter === 'completed') {
-        filtered = filtered.filter(t => t.completed);
+        visibleTasks = visibleTasks.filter(task => task.completed);
     }
 
-    // Apply search
-    if (searchQuery.trim() !== '') {
-        const q = searchQuery.trim().toLowerCase();
-        filtered = filtered.filter(t => t.text.toLowerCase().includes(q));
+    if (searchQuery.trim()) {
+        const query = searchQuery.trim().toLowerCase();
+        visibleTasks = visibleTasks.filter(task => task.text.toLowerCase().includes(query));
     }
 
-    // Empty state
-    if (tasks.length === 0) {
-        emptyState.classList.add('empty-state--visible');
-        const content = emptyState.querySelector('.empty-state__content');
-        if (content) {
-            content.querySelector('.empty-state__icon').textContent = '🌊';
-            content.querySelector('.empty-state__title').textContent = 'No tasks yet';
-            content.querySelector('.empty-state__sub').textContent = 'Add your first task';
-        }
-    } else {
-        content.appendChild(icon);
-        content.appendChild(title);
-        content.appendChild(sub);
-        msg.appendChild(content);
-        taskList.appendChild(msg);
-        updateStatsAndProgress();
-        updateDashboard();
-        updateTabBadge();
-        return;
-    }
+    emptyState.classList.toggle('empty-state--visible', tasks.length === 0);
 
-    // Mood emojis
-    const moodMap = {
-        happy: '😊',
-        focused: '🎯',
-        chill: '😌',
-        energetic: '⚡',
-        thoughtful: '🤔'
-    };
+    visibleTasks.forEach(task => {
+        const item = document.createElement('div');
+        item.className = 'note-item';
+        item.dataset.id = task.id;
+        if (task.completed) item.classList.add('note-item--completed');
 
-    // Render each task
-    for (const task of filtered) {
-        const li = document.createElement('div');
-        li.className = 'note-item';
-        if (task.completed) {
-            li.classList.add('note-item--completed'); 
-        }
-        li.dataset.id = task.id;
-        li.dataset.vibe = task.priority || 'medium';
-        li.draggable = true;
-
-        const rot = (Math.random() - 0.5) * 3;
-        li.style.setProperty('--rot', `${rot}deg`);
-
-        // Drag handle
-        const grip = document.createElement('span');
-        grip.className = 'note-item__drag-handle';
-        grip.textContent = '⠿';
-            editTask(task.id);
-        });
-
-        // Meta
-        const meta = document.createElement('div');
-        meta.className = 'note-item__meta';
-
-        if (task.dueDate) {
-            const dueInfo = getRelativeDate(task.dueDate);
-            if (dueInfo) {
-                const due = document.createElement('span');
-                due.className = `note-item__due`;
-                if (dueInfo.type === 'today') due.classList.add('note-item__due--today');
-                else if (dueInfo.type === 'overdue') due.classList.add('note-item__due--overdue');
-                due.textContent = dueInfo.text;
-                meta.appendChild(due);
-            }
-        }
-
-        li.appendChild(grip);
-        li.appendChild(header);
-        li.appendChild(textSpan);
-        li.appendChild(meta);
+        const title = document.createElement('span');
+        title.className = 'note-item__text';
+        title.textContent = task.text;
+        item.appendChild(title);
+        taskList.appendChild(item);
+    });
 
     updateStatsAndProgress();
     updateDashboard();
@@ -821,9 +749,6 @@ inputOverlay.addEventListener('click', (e) => {
 });
 
 addBtnModal.addEventListener('click', addTask);
-
-    }
-});
 
 // ================================================================
 // INIT — LOAD EVERYTHING

@@ -47,10 +47,12 @@
     padding: 0;
     box-sizing: border-box;
 }
+
 html {
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
 }
+
 body {
     font-family: var(--font);
     background: var(--bg);
@@ -65,11 +67,20 @@ body {
     max-width: 1100px;
     width: 100%;
     margin: 0 auto;
+    position: relative;
 }
 
 /* ---------- Dashboard ---------- */
 .dashboard {
-    padding: 1.5rem 0;
+    background: var(--surface-glass);
+    backdrop-filter: blur(20px) saturate(1.4);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+    transition: all var(--transition);
 }
 
 .eyebrow {
@@ -78,11 +89,13 @@ body {
     font-weight: 700;
     letter-spacing: .16em;
 }
+
 .dashboard__greeting {
     display: flex;
     align-items: center;
     gap: 0.75rem;
 }
+
 .dashboard__greeting-icon {
     font-size: 2rem;
     line-height: 1;
@@ -108,19 +121,24 @@ select {
 
 #taskInput {
 }
+
 .stat-pill__icon {
     font-size: 0.9rem;
 }
+
 .stat-pill__value {
     font-weight: 600;
     color: var(--text);
 }
+
 .stat-pill__label {
     color: var(--text-muted);
 }
+
 .stat-pill--success .stat-pill__value {
     color: var(--success);
 }
+
 .stat-pill--fire .stat-pill__value {
     color: #FF6B35;
 }
@@ -131,6 +149,7 @@ select {
     gap: 0.75rem;
     margin-bottom: 0.75rem;
 }
+
 .dashboard__progress-bar {
     flex: 1;
     height: 4px;
@@ -154,9 +173,11 @@ select {
     font-size: 0.8125rem;
     color: var(--text-secondary);
 }
+
 .quote__icon {
     font-size: 1rem;
 }
+
 .quote__text {
     font-style: italic;
 }
@@ -181,22 +202,27 @@ select {
     cursor: pointer;
     transition: all var(--transition);
 }
+
 .filter-btn:hover {
     color: var(--text-secondary);
 }
+
 .filter-btn--active {
     color: var(--text);
     background: var(--surface);
     box-shadow: var(--shadow);
 }
+
 .toolbar__right {
     display: flex;
     gap: 0.5rem;
     align-items: center;
 }
+
 .search-wrapper {
     min-width: 120px;
 }
+
 .input-field--search {
     padding: 0.375rem 0.75rem;
     border-radius: var(--radius-full);
@@ -230,11 +256,13 @@ select {
     border: 1px solid rgba(255, 255, 255, 0.1);
     backdrop-filter: blur(4px);
 }
+
 .note-item:hover {
     transform: translateY(-6px) scale(1.02) rotate(0deg) !important;
     box-shadow: var(--shadow-lg);
     z-index: 10;
 }
+
 .note-item:active {
     transform: scale(0.96) !important;
 }
@@ -251,10 +279,12 @@ select {
     opacity: 0.5;
     transform: scale(0.92) rotate(0deg) !important;
 }
+
 .note-item--completed .note-item__text {
     text-decoration: line-through;
     opacity: 0.6;
 }
+
 .note-item--completed .note-item__checkbox {
     color: white;
     border-color: var(--accent);
@@ -266,6 +296,7 @@ select {
     align-items: flex-start;
     margin-bottom: 0.5rem;
 }
+
 .note-item__checkbox {
     width: 24px;
     height: 24px;
@@ -280,15 +311,18 @@ select {
     font-size: 1.2rem;
     line-height: 1;
 }
+
 .note-item__actions {
     display: flex;
     gap: 0.25rem;
     opacity: 0;
     transition: opacity var(--transition);
 }
+
 .note-item:hover .note-item__actions {
     opacity: 1;
 }
+
 .note-item__delete {
     width: 28px;
     height: 28px;
@@ -300,6 +334,7 @@ select {
     transition: all var(--transition);
     font-size: 0.8rem;
 }
+
 .note-item__delete:hover {
     background: rgba(255, 107, 107, 0.2);
     color: var(--error);
@@ -314,6 +349,7 @@ select {
     cursor: text;
     margin-bottom: 0.5rem;
 }
+
 .note-item__text .highlight {
     background: rgba(255, 215, 0, 0.3);
     padding: 0 0.125rem;
@@ -329,6 +365,7 @@ select {
     padding-top: 0.5rem;
     border-top: 1px solid rgba(0, 0, 0, 0.06);
 }
+
 .note-item__due {
     font-size: 0.65rem;
     color: var(--text-muted);
@@ -336,10 +373,12 @@ select {
     border-radius: var(--radius-full);
     background: rgba(255, 255, 255, 0.4);
 }
+
 .note-item__due--today {
     color: var(--primary);
     background: rgba(108, 92, 231, 0.15);
 }
+
 .note-item__due--overdue {
     color: var(--error);
     background: rgba(255, 107, 107, 0.15);
@@ -620,3 +659,30 @@ select {
     }
     .note-item {
 }
+
+.dashboard__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.dashboard__greeting-text {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.dashboard__greeting-sub {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+}
+
+.dashboard__actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
