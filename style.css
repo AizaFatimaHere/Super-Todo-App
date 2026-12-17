@@ -284,8 +284,8 @@ select {
 }
 
 .note-item--completed .note-item__checkbox {
-    color: white;
-    border-color: var(--accent);
+    background: var(--success);
+    border-color: var(--success);
 }
 
 .note-item__header {
@@ -909,5 +909,39 @@ select {
     min-height: 300px;
     justify-content: flex-start;
     align-items: flex-start;
+}
+
+.note-item[data-vibe="low"] {
+    background: linear-gradient(145deg, #E8F5E9, #C8E6C9);
+    --rot: -1.5deg;
+}
+
+.note-item[data-vibe="medium"] {
+    background: linear-gradient(145deg, #FFF8E1, #FFECB3);
+    --rot: 1.2deg;
+}
+
+.note-item[data-vibe="high"] {
+    background: linear-gradient(145deg, #FCE4EC, #F8BBD0);
+    --rot: -0.8deg;
+}
+
+[data-theme="dark"] .note-item[data-vibe="low"] {
+    background: linear-gradient(145deg, #1A3A2A, #1A4A3A);
+}
+
+[data-theme="dark"] .note-item[data-vibe="medium"] {
+    background: linear-gradient(145deg, #3A322A, #4A3A2A);
+}
+
+[data-theme="dark"] .note-item[data-vibe="high"] {
+    background: linear-gradient(145deg, #3A1A2A, #4A1A3A);
+}
+
+.note-item--completed .note-item__checkbox::after {
+    content: '✓';
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 700;
 }
 
