@@ -607,34 +607,171 @@ function searchTasks() {
 
 // ---------- Render ----------
 function render() {
-    taskList.innerHTML = '';
-    let visibleTasks = tasks.slice();
+    // Clear the board
+    while (taskList.firstChild) {
+        taskList.removeChild(taskList.firstChild);
+    }
 
+    // Apply filter
+    let filtered = tasks.slice();
     if (currentFilter === 'active') {
-        visibleTasks = visibleTasks.filter(task => !task.completed);
+        filtered = filtered.filter(t => !t.completed);
     } else if (currentFilter === 'completed') {
-        visibleTasks = visibleTasks.filter(task => task.completed);
+        filtered = filtered.filter(t => t.completed);
     }
 
-    if (searchQuery.trim()) {
-        const query = searchQuery.trim().toLowerCase();
-        visibleTasks = visibleTasks.filter(task => task.text.toLowerCase().includes(query));
+    // Apply search
+    if (searchQuery.trim() !== '') {
+        const q = searchQuery.trim().toLowerCase();
+        filtered = filtered.filter(t => t.text.toLowerCase().includes(q));
     }
 
-    emptyState.classList.toggle('empty-state--visible', tasks.length === 0);
+    // Empty state
+    if (tasks.length === 0) {
+        emptyState.classList.add('empty-state--visible');
+        const content = emptyState.querySelector('.empty-state__content');
+        if (content) {
+            content.querySelector('.empty-state__icon').textContent = '🌊';
+            content.querySelector('.empty-state__title').textContent = 'No tasks yet';
+            content.querySelector('.empty-state__sub').textContent = 'Add your first task';
+        }
+    } else {
+        emptyState.classList.remove('empty-state--visible');
+    }
 
-    visibleTasks.forEach(task => {
-        const item = document.createElement('div');
-        item.className = 'note-item';
-        item.dataset.id = task.id;
-        if (task.completed) item.classList.add('note-item--completed');
+    // No results
+    if (filtered.length === 0 && tasks.length > 0) {
+        const msg = document.createElement('div');
+        msg.className = 'empty-state empty-state--visible';
+        msg.style.cssText = 'width:100%;';
+        const content = document.createElement('div');
+        content.className = 'empty-state__content';
+        const icon = document.createElement('span');
+        icon.className = 'empty-state__icon';
+        icon.textContent = '🔍';
+        const title = document.createElement('p');
+        title.className = 'empty-state__title';
+        title.textContent = 'No notes match';
+        const sub = document.createElement('p');
+        sub.className = 'empty-state__sub';
+        sub.textContent = 'Try a different filter or search.';
+        content.appendChild(icon);
+        content.appendChild(title);
+        content.appendChild(sub);
+        msg.appendChild(content);
+        taskList.appendChild(msg);
+        updateStatsAndProgress();
+        updateDashboard();
+        updateTabBadge();
+        return;
+    }
 
-        const title = document.createElement('span');
-        title.className = 'note-item__text';
-        title.textContent = task.text;
-        item.appendChild(title);
-        taskList.appendChild(item);
-    });
+    // Mood emojis
+    const moodMap = {
+        happy: '😊',
+        focused: '🎯',
+        chill: '😌',
+        energetic: '⚡',
+        thoughtful: '🤔'
+    };
+
+    // Render each task
+    for (const task of filtered) {
+        const li = document.createElement('div');
+        li.className = 'note-item';
+        if (task.completed) {
+            li.classList.add('note-item--completed'); 
+        }
+        li.dataset.id = task.id;
+        li.dataset.vibe = task.priority || 'medium';
+        li.draggable = true;
+
+        const rot = (Math.random() - 0.5) * 3;
+        li.style.setProperty('--rot', `${rot}deg`);
+
+        // Drag handle
+        const grip = document.createElement('span');
+        grip.className = 'note-item__drag-handle';
+        grip.textContent = '⠿';
+
+        // Header
+        const header = document.createElement('div');
+        header.className = 'note-item__header';
+
+        const checkbox = document.createElement('button');
+        checkbox.className = 'note-item__checkbox';
+        checkbox.setAttribute('aria-label', task.completed ? 'Mark incomplete' : 'Mark complete');
+        checkbox.addEventListener('click', (e) => {
+            e.stopPropagation();
+            toggleComplete(task.id);
+        });
+
+        const mood = document.createElement('span');
+        mood.className = 'note-item__mood';
+        mood.textContent = moodMap[task.mood] || '📝';
+
+        const actions = document.createElement('div');
+        actions.className = 'note-item__actions';
+        const delBtn = document.createElement('button');
+        delBtn.className = 'note-item__delete';
+        delBtn.textContent = '✕';
+        delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteTask(task.id);
+        });
+        actions.appendChild(delBtn);
+
+        header.appendChild(checkbox);
+        header.appendChild(mood);
+        header.appendChild(actions);
+
+        // Text
+        const textSpan = document.createElement('span');
+        textSpan.className = 'note-item__text';
+        appendHighlightedText(textSpan, task.text, searchQuery);
+        textSpan.addEventListener('dblclick', (e) => {
+            e.stopPropagation();
+            editTask(task.id);
+        });
+
+        // Meta
+        const meta = document.createElement('div');
+        meta.className = 'note-item__meta';
+
+        if (task.dueDate) {
+            const dueInfo = getRelativeDate(task.dueDate);
+            if (dueInfo) {
+                const due = document.createElement('span');
+                due.className = `note-item__due`;
+                if (dueInfo.type === 'today') due.classList.add('note-item__due--today');
+                else if (dueInfo.type === 'overdue') due.classList.add('note-item__due--overdue');
+                due.textContent = dueInfo.text;
+                meta.appendChild(due);
+            }
+        }
+
+        li.appendChild(grip);
+        li.appendChild(header);
+        li.appendChild(textSpan);
+        li.appendChild(meta);
+
+        // Click to select
+        li.addEventListener('click', () => {
+            const items = taskList.querySelectorAll('.note-item');
+            items.forEach(el => el.classList.remove('note-item--selected'));
+            li.classList.add('note-item--selected');
+        });
+
+        // Drag events
+        li.addEventListener('dragstart', handleDragStart);
+        li.addEventListener('dragend', handleDragEnd);
+        li.addEventListener('dragover', handleDragOver);
+        li.addEventListener('dragenter', handleDragEnter);
+        li.addEventListener('dragleave', handleDragLeave);
+        li.addEventListener('drop', handleDrop);
+
+        taskList.appendChild(li);
+    }
 
     updateStatsAndProgress();
     updateDashboard();
