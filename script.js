@@ -478,6 +478,7 @@ function toggleComplete(id) {
 
     render();
     forceSave(); 
+
     // Visual effects
     if (task.completed) {
         const items = taskList.querySelectorAll('.note-item');
@@ -505,13 +506,13 @@ function toggleComplete(id) {
 function celebrateCompletion() {
     if (isCelebrating) return;
     isCelebrating = true;
-    const rect = dashboard.getBoundingClientRec();
+    const rect = dashboard.getBoundingClientRect();
     burstSparkles(rect.left + rect.width / 2, rect.top + rect.height / 2, 80);
     showBadge('🎉', 'All tasks complete! You\'re on fire! 🔥');
     dashboard.classList.add('dashboard--celebrate');
     setTimeout(() => {
         dashboard.classList.remove('dashboard--celebrate');
-        isCelebrating = false
+        isCelebrating = false;
     }, 1200);
 }
 
@@ -586,23 +587,6 @@ function clearCompleted() {
 function closeInputOverlay() {
     inputOverlay.classList.remove('input-overlay--open');
     taskInput.value = '';
-}
-
-// ---------- Filter & Search ----------
-function setFilter(filter) {
-    currentFilter = filter;
-    filterBtns.forEach(btn => {
-        const f = btn.dataset.filter;
-        const isActive = f === filter;
-        btn.classList.toggle('filter-btn--active', isActive);
-    });
-    render();
-    forceSave(); 
-}
-
-function searchTasks() {
-    searchQuery = searchInput.value;
-    render();
 }
 
 // ---------- Render ----------
@@ -862,6 +846,23 @@ function updateTabBadge() {
         tabBadge.textContent = '';
        document.title = 'Flow · To-Do';
     }
+}
+
+// ---------- Filter & Search ----------
+function setFilter(filter) {
+    currentFilter = filter;
+    filterBtns.forEach(btn => {
+        const f = btn.dataset.filter;
+        const isActive = f === filter;
+        btn.classList.toggle('filter-btn--active', isActive);
+    });
+    render();
+    forceSave(); 
+}
+
+function searchTasks() {
+    searchQuery = searchInput.value;
+    render();
 }
 
 // ---------- Keyboard ----------

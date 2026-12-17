@@ -749,3 +749,220 @@ select {
     color: var(--text-secondary);
 }
 
+.empty-state__sub {
+    font-size: 0.875rem;
+}
+
+/* ---------- Badge Toast ---------- */
+.badge-toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--surface);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.5rem;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transform: translateY(100px);
+    opacity: 0;
+    transition: all 0.5s var(--bounce);
+    z-index: 1001;
+}
+
+.badge-toast--show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+.badge-toast #badgeEmoji {
+    font-size: 1.5rem;
+}
+
+.badge-toast #badgeText {
+    font-weight: 500;
+    color: var(--text);
+}
+
+/* ---------- Sparkle Canvas ---------- */
+#sparkleCanvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+}
+
+/* ---------- Save Indicator ---------- */
+.save-indicator {
+    position: fixed;
+    bottom: 1rem;
+    left: 1rem;
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-full);
+    font-size: 0.7rem;
+    font-weight: 500;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    transform: translateY(10px);
+    z-index: 9999;
+    backdrop-filter: blur(10px);
+    font-family: var(--font);
+}
+
+/* ---------- Animations ---------- */
+@keyframes notePop {
+    0% {
+        opacity: 0;
+        transform: scale(0.7) rotate(var(--rot, 0deg));
+    }
+    60% {
+        transform: scale(1.05) rotate(0deg);
+    }
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(var(--rot, 0deg));
+    }
+}
+
+@keyframes noteDelete {
+    0% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+    40% {
+        opacity: 0.6;
+        transform: scale(1.05) rotate(-3deg);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0.5) rotate(8deg);
+    }
+}
+
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 768px) {
+    .dashboard__top {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .dashboard__actions {
+        justify-content: flex-end;
+    }
+    .dashboard__stats {
+        gap: 0.5rem;
+        justify-content: center;
+    }
+    .stat-pill {
+        font-size: 0.75rem;
+        padding: 0.2rem 0.5rem;
+    }
+    .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .filters {
+        justify-content: center;
+    }
+    .toolbar__right {
+        justify-content: center;
+    }
+    .note-board {
+        gap: 1rem;
+        justify-content: center;
+    }
+    .note-item {
+        min-width: 150px;
+        max-width: 220px;
+        flex: 0 1 auto;
+    }
+    .note-item__actions {
+        opacity: 1;
+    }
+    .note-item__drag-handle {
+        display: none;
+    }
+    .badge-toast {
+        bottom: 1rem;
+        right: 1rem;
+        left: 1rem;
+        padding: 0.75rem 1rem;
+    }
+    .input-card {
+        padding: 1rem;
+    }
+    .input-card__options {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .input-card__options .btn--primary {
+        margin-left: 0;
+    }
+    .save-indicator {
+        bottom: 5rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(10px);
+    }
+}
+
+@media (max-width: 480px) {
+    .dashboard {
+        padding: 1rem;
+    }
+    .dashboard__greeting-icon {
+        font-size: 1.5rem;
+    }
+    .dashboard__greeting-text {
+        font-size: 1rem;
+    }
+    .note-item {
+        min-width: 120px;
+        max-width: 180px;
+        padding: 0.875rem 1rem;
+    }
+    .note-item__text {
+        font-size: 0.95rem;
+    }
+    .stat-pill__label {
+        display: none;
+    }
+}
+
