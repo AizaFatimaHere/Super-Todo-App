@@ -909,6 +909,26 @@ inputOverlay.addEventListener('click', (e) => {
 
 addBtnModal.addEventListener('click', addTask);
 
+taskInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        addTask();
+    }
+});
+
+clearCompletedBtn.addEventListener('click', clearCompleted);
+searchInput.addEventListener('input', searchTasks);
+
+filterBtns.forEach(btn => {
+    btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+});
+
+document.addEventListener('click', (e) => {
+    if (!e.target.closest('.note-item')) {
+        taskList.querySelectorAll('.note-item--selected').forEach(el => el.classList.remove('note-item--selected'));
+    }
+});
+
 // ================================================================
 // INIT — LOAD EVERYTHING
 // ================================================================

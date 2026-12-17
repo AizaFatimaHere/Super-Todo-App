@@ -303,7 +303,11 @@ select {
     background: rgba(255, 255, 255, 0.5);
     cursor: pointer;
     transition: all 0.3s var(--bounce);
-    displa}
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
 
 .note-item__mood {
     font-size: 1.2rem;
@@ -943,5 +947,14 @@ select {
     color: #fff;
     font-size: 0.7rem;
     font-weight: 700;
+}
+
+.note-item--completed:hover {
+    transform: scale(0.95) !important;
+}
+
+.note-item__checkbox:hover {
+    transform: scale(1.12);
+    border-color: var(--primary);
 }
 
